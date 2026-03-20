@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { validateGroup, isAllValid, calcScores } from './scoring'
+import { validateGroup, isAllValid, calcScores, getDominantType } from './scoring'
 import { questions } from '../data/questions'
 
 describe('validateGroup', () => {
@@ -55,5 +55,20 @@ describe('calcScores', () => {
     const scores = calcScores(answers)
     expect(scores.D).toBe(7)
     expect(scores.C).toBe(49)
+  })
+})
+
+describe('getDominantType', () => {
+  it('returns the key with the highest score', () => {
+    expect(getDominantType({ D: 38, I: 28, S: 22, C: 42 })).toBe('C')
+  })
+  it('returns D when all scores are equal (tie-breaks to first found)', () => {
+    expect(getDominantType({ D: 20, I: 20, S: 20, C: 20 })).toBe('D')
+  })
+  it('correctly identifies each type as dominant', () => {
+    expect(getDominantType({ D: 49, I: 7, S: 7, C: 7 })).toBe('D')
+    expect(getDominantType({ D: 7, I: 49, S: 7, C: 7 })).toBe('I')
+    expect(getDominantType({ D: 7, I: 7, S: 49, C: 7 })).toBe('S')
+    expect(getDominantType({ D: 7, I: 7, S: 7, C: 49 })).toBe('C')
   })
 })
